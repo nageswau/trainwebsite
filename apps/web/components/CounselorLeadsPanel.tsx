@@ -105,12 +105,12 @@ export default function CounselorLeadsPanel({ division }: { division: "it" | "ov
           <div className="eyebrow">Leads</div>
           <h2 id={`${idp}-heading`}>My leads</h2>
           <p className="muted">
-            {division === "overseas" ? "Leads telecallers handed to you and walk-ins you recorded." : "Leads telecallers handed to you."} Open one to link the
+            Leads telecallers handed to you and walk-ins you recorded. Open one to link the
             student account or return it to the telecaller.
           </p>
         </div>
-        {/* csc-004 (DEC-SCOPE-229, W1): only the overseas counselor records a walk-in as a lead. */}
-        {division === "overseas" && <Link className="btn" href="/overseas/counselor/leads/new">New walk-in lead</Link>}
+        {/* csc-004 (DEC-SCOPE-229) / itc-034 (DEC-SCOPE-444, IW1): the IT and overseas counselor record a walk-in as a lead. */}
+        <Link className="btn" href={`/${division}/counselor/leads/new`}>New walk-in lead</Link>
       </div>
       <form className="form filter-bar" aria-label="Filter leads" onSubmit={(event) => event.preventDefault()} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "end" }}>
         <div className="field">

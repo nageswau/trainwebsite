@@ -12596,3 +12596,10 @@ The recruiter requirements module still bars HR (Q-28) -- an open question for t
 - **Owner answers (2026-11-16):** privacy contact `info@edusphere.org.uk`; grievance officer Joseph (at the same address); leads that never enrol are kept 24 months after the last contact (sets the policy wording only; no automatic deletion is built); no UK representative appointed (UK GDPR Art. 27 line removed).
 - **Still open (`apps/web/lib/privacyPolicy.ts`, shown as a highlighted "To be confirmed" placeholder):** the registered legal entity and address. Do not put the URL in an ad or lead form until it is filled.
 - **Not built:** a cookie consent banner. Google Analytics cookies are set without asking, but UK PECR needs consent before non-essential cookies are set. Terms of use.
+
+### DEC-SCOPE-444 — The IT counselor records a walk-in lead (itc-034)
+- **Date:** 2026-11-30. **Status:** `EXPLICIT_APPROVAL` — owner answers IW1–IW3 in-session (`docs/delivery/IT_COUNSELOR_CRM_BACKLOG.md` itc-034, Q-32), then "Yes" to build. Extends `DEC-SCOPE-229` (csc-004) and narrows its W1 (Overseas counselor only) to also admit the IT counselor.
+- **Answers:** IW1 the same model as Overseas W4/W5: the IT counselor owns the lead (`owner_id`), tel-007 distribution assigns an IT telecaller, who stays read-only (D1/T19); IW2 lead only, no direct walk-in student login for IT (conversion stays itc-011 / Enrol Existing); IW3 tracked as itc-034.
+- **Built:** `/counselor/walk-in-leads` (duplicate-check, create, add-enquiry) admits a `counselor` in `it` or `overseas`; the lead stays in the counselor's own division (another team's product or `division` → 422, unchanged). Web: the "New walk-in lead" button on both counselors' My leads and `/it/counselor/leads/new` (one shared `WalkInLeadPage`). No migration; API §12MI; RBAC §2.332.
+- **Unchanged (csc-004 C8–C10, now also for IT; `NEEDS_CONFIRMATION`):** the distributed telecaller's conversion credit (tel-021 DB2), targets and dashboard counts; counselor handover metrics count handovers only, so walk-ins are not in them.
+- **Not built:** an IT walk-in student login (csc-002 equivalent); a telecaller-free walk-in.

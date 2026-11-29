@@ -39,6 +39,7 @@ How an IT counselor works in EduSphere: from a lead the telecaller hands over, t
 | [Return a lead to the telecaller](leads/lead-013-return-to-telecaller.md) | When it isn't ready |
 | [Lead notes and activity timeline](leads/lead-014-notes-activity.md) | History of the lead |
 | [Student and milestones panel](leads/lead-015-milestones.md) | The linked student's progress |
+| [Record a walk-in lead](leads/lead-016-walk-in-lead.md) | Add a lead for a student who came to the office |
 
 ## Conversion
 | Page | What it covers |

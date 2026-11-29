@@ -1166,7 +1166,7 @@ Abbreviations: **FE** frontend, **BE** backend, **DB** database, **AC** acceptan
   - IT telecaller targets (tel-022) and dashboard counts would rise.
   - The two tests above assert the IT 403. Change them deliberately, never just to make them pass.
 - **Complexity:** small (a guard plus one page). **Risk:** medium (pipeline metrics).
-- **Status:** DRAFT, not built. Next free numbers to recheck at build time: `DEC-SCOPE-443`, API amendment to §12EO, RBAC §2.332; no migration.
+- **Status:** built on `feature/itc-034` as `DEC-SCOPE-444` (`DEC-SCOPE-443` is taken by `feature/pub-027`), API §12MI (amends §12EO), RBAC §2.332, no migration. The overseas page now renders a shared `components/WalkInLeadPage.tsx`; user doc `docs/it-counselor-crm/user-manual/leads/lead-016-walk-in-lead.md`.
 
 ---
 

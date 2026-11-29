@@ -139,10 +139,10 @@ async def test_the_counselor_adds_the_enquiry_to_an_existing_lead(client, db_ses
     assert (await client.post(f"{URL}/{uuid.uuid4()}/enquiries", json={"subject": "x", "source": "walk_in"})).status_code == 404
 
 
-# --- who (W1) -------------------------------------------------------------------------------------------------------------------
+# --- who (W1; itc-034 IW1 lets the IT counselor in: tests/test_itc_034_it_walk_in_lead.py) --------------------------------------------
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("role", "division"), [("counselor", "it"), ("telecaller", "overseas"), ("telecaller_manager", "global"), ("overseas_admin", "overseas"), ("overseas_student", "overseas")])
-async def test_everyone_but_the_overseas_counselor_is_403(client, db_session, role, division):
+@pytest.mark.parametrize(("role", "division"), [("career_counselor", "overseas"), ("telecaller", "overseas"), ("telecaller_manager", "global"), ("overseas_admin", "overseas"), ("overseas_student", "overseas")])
+async def test_everyone_but_a_counselor_is_403(client, db_session, role, division):
     _, _, item = await setup(db_session)
     actor = await make_user(db_session, role, division)
     await as_user(client, actor)

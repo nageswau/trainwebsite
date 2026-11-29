@@ -6473,3 +6473,14 @@ Audit actions `recruiter_template.approve|archive|restore|copy`.
 - `GET /lookups/overseas-counselors` and `/lookups/it-counselors`: also open to that division's `counselor` and `telecaller`.
 - `GET /payments/mine` and `GET /payments/{id}/receipt`: a student sees only the active portal's division (D9); the other division's receipt is 404.
 - Staff reads that pick students by division (counselor lists/search/dashboards, notes, profiles, lookups, placement pool and reports, global student search, admin directories, messaging, inbound matching) include a dual student whatever portal they are in.
+
+## 12MI. The IT counselor records walk-in leads (itc-034) — addendum, 2026-11-30
+
+`DEC-SCOPE-444`. No migration. RBAC §2.332. Amends §12EO: every `/counselor/walk-in-leads` route now admits a `counselor` in `it` or
+`overseas`; everyone else `403 "Only an IT or overseas counselor can record walk-in leads"` (was "Only an overseas counselor …").
+
+- `POST /api/v1/counselor/walk-in-leads`: for an IT counselor the division is `it`; an Overseas-team product or `division: "overseas"` →
+  `422`. Otherwise as §12EO: `owner_id` = the counselor, distributed to an IT telecaller by tel-007 (read-only for them), duplicate →
+  `409` with the panel, `201` = the counselor's lead detail + `"in_scope": true`.
+- `GET …/duplicate-check` and `POST …/{id}/enquiries`: as §12EO for the IT counselor.
+- No new path. Overseas behaviour is unchanged.
