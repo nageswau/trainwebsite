@@ -21,7 +21,7 @@ found on main (`git grep` over `docs/` and the `nehn-` backlog).
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| W1 | Which "counselor"? | The **Overseas `counselor`** only. Not the IT `counselor` (tel-017) and not the school `career_counselor` (school students never log in, `DEC-ROLE-004`). |
+| W1 | Which "counselor"? | The **Overseas `counselor`** only. Not the IT `counselor` (tel-017) and not the school `career_counselor` (school students never log in, `DEC-ROLE-004`). **2026-11-30:** the owner asked to extend the walk-in *lead* (not the student login) to the IT counselor. Drafted as `itc-034` in `IT_COUNSELOR_CRM_BACKLOG.md`; W1 stands until that item is built. |
 | W2 | Entry point | A **walk-in**: the student comes to the office and talks to the counselor. The counselor can create **either a student account or a lead**. **Existing functionality does not change.** |
 | W3 | Ownership of a directly created student | A **new student→counselor link**. The counselor sees linked students before any application exists. Application-based scoping is unchanged. Overseas Admin can reassign. |
 | W4 | Who works a counselor-created walk-in lead | **The counselor owns it (`owner_id`) and a telecaller is distributed too** (tel-007). |
