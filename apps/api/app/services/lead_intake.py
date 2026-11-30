@@ -4,7 +4,7 @@ website enquiry that attaches to a person who is already a lead, and tel-006's C
 A person is their normalised mobile OR their lower-cased email, matched across every lead (closed ones too, R1). Each intake path takes
 the person's advisory locks before it matches (R7), so two intakes of one person serialise and the second sees the first. Functions only;
 nothing here commits -- the route owns the transaction. Logs and audit rows carry ids, never a name, email or phone.
-csc-004 (DEC-SCOPE-229, W4): an overseas counselor's walk-in lead is created here too -- owned by the counselor, in their division, and
+csc-004 (DEC-SCOPE-229, W4) / itc-034 (DEC-SCOPE-444, IW1): an overseas or IT counselor's walk-in lead is created here too -- owned by the counselor, in their division, and
 distributed like a manager's lead."""
 
 import logging

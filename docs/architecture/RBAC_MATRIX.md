@@ -2406,9 +2406,9 @@ plus students linked to the counselor" (`overseas_student_counselors`); every ot
 
 | Route | `counselor` (overseas) | `counselor` (IT) | `telecaller`, `telecaller_manager`, admins, every other role | Anonymous |
 |---|---|---|---|---|
-| `GET /counselor/walk-in-leads/duplicate-check` | ✅ (`in_scope` = own leads) | `403` | `403` (they keep `/telecaller/leads/duplicate-check`) | `401` |
-| `POST /counselor/walk-in-leads` | ✅ own division only; the lead is theirs | `403` | `403` | `401` |
-| `POST /counselor/walk-in-leads/{id}/enquiries` | ✅ append-only, any lead | `403` | `403` | `401` |
+| `GET /counselor/walk-in-leads/duplicate-check` | ✅ (`in_scope` = own leads) | `403` → ✅ since itc-034 (§2.332) | `403` (they keep `/telecaller/leads/duplicate-check`) | `401` |
+| `POST /counselor/walk-in-leads` | ✅ own division only; the lead is theirs | `403` → ✅ since itc-034 (§2.332) | `403` | `401` |
+| `POST /counselor/walk-in-leads/{id}/enquiries` | ✅ append-only, any lead | `403` → ✅ since itc-034 (§2.332) | `403` | `401` |
 
 - The distributed telecaller reads the lead but cannot change it (D1/T19, unchanged); their manager still acts.
 - Metrics are unchanged (C8–C10): telecaller conversion credit, targets and dashboards count a walk-in lead like any assigned lead;
@@ -4164,3 +4164,16 @@ Every outward route is listed in `share_gate.OUTWARD`; a new one fails the pob-0
 | Everyone else (admins, super_admin, other divisions, students) | — | 403 on the add routes |
 
 Caller gates keep reading `User.role`/`User.division` (the active portal); subject checks and set queries use `student_divisions.student_of` / `is_student_of` (legacy pair OR an active assignment). The IT payment lock (`student_access.require`) applies to an IT student by assignment, from either portal.
+
+### 2.332 The IT counselor records a walk-in lead *(added 2026-11-30 — `DEC-SCOPE-444`, itc-034)*
+
+| Route | `counselor` (IT) | `counselor` (overseas) | `career_counselor`, IT `telecaller`, `it_admin`, `trainer`, students, every other role | Anonymous |
+|---|---|---|---|---|
+| `GET /counselor/walk-in-leads/duplicate-check` | ✅ (`in_scope` = own leads) | ✅ unchanged (§2.151) | `403` | `401` |
+| `POST /counselor/walk-in-leads` | ✅ IT team only; the lead is theirs | ✅ unchanged | `403` | `401` |
+| `POST /counselor/walk-in-leads/{id}/enquiries` | ✅ append-only, any lead | ✅ unchanged | `403` | `401` |
+| `/it/counselor/leads/new` page | ✅ | n/a (`/overseas/counselor/leads/new`) | not found | sign-in |
+
+- The distributed IT telecaller reads the lead but cannot change it (D1/T19); the Telecaller Manager still acts.
+- An IT walk-in lead is in no overseas counselor's scope (`counselor_scope`: own `owner_id` and division) → `404`.
+- Pinned by `test_itc_034_it_walk_in_lead.py` (and `test_csc_004_walk_in_leads.py` for the overseas side and the remaining `403`s).

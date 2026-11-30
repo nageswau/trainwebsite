@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CounselorLeadsPanel from "@/components/CounselorLeadsPanel";
 
-// csc-004 (DEC-SCOPE-229): only the overseas counselor records walk-in leads (W1); the IT counselor's My leads is unchanged.
+// csc-004 (DEC-SCOPE-229): the overseas counselor records walk-in leads; itc-034 (DEC-SCOPE-444, IW1) gives the IT counselor the same entry.
 // ccrm-012: the panel keeps its filters in the URL.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/overseas/counselor/leads", useSearchParams: () => new URLSearchParams() }));
 beforeEach(() => {
@@ -21,9 +21,9 @@ describe("CounselorLeadsPanel walk-in entry (csc-004)", () => {
     expect(await screen.findByRole("link", { name: "New walk-in lead" })).toHaveAttribute("href", "/overseas/counselor/leads/new");
   });
 
-  it("does not offer it to the IT counselor", async () => {
+  it("offers it to the IT counselor too, on the IT portal (itc-034)", async () => {
     render(<CounselorLeadsPanel division="it" />);
     await screen.findByText("No leads have been handed to you yet.");
-    expect(screen.queryByRole("link", { name: "New walk-in lead" })).toBeNull();
+    expect(screen.getByRole("link", { name: "New walk-in lead" })).toHaveAttribute("href", "/it/counselor/leads/new");
   });
 });

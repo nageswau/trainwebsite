@@ -1,4 +1,4 @@
-# IT Counselor CRM — Enhancement Backlog (itc-001 … itc-033)
+# IT Counselor CRM — Enhancement Backlog (itc-001 … itc-034)
 
 **Status: DRAFT for owner review. No code. Nothing in this file is a decision.**
 
@@ -1118,6 +1118,56 @@ Abbreviations: **FE** frontend, **BE** backend, **DB** database, **AC** acceptan
 - **Complexity:** medium. **Risk:** medium.
 - **Status:** built as `DEC-SCOPE-357` (migration `0239_call_preference`, API §12JC, RBAC §2.257); design `docs/superpowers/specs/2026-11-03-itc-033-consent-retention-scan-design.md`. Calls opt-out on the profile (allowed by default), shown to the counselor and IT Admin; resume scan behind `CLAMAV_HOST` (fail closed); retention periods drafted in `docs/architecture/DATA_RETENTION_POLICY.md` (all `NEEDS_CONFIRMATION`, no purge job); lead do-not-call deferred.
 
+### Owner requests after the PDF
+
+#### itc-034: IT counselor records a walk-in lead
+- **Source:** owner request on 2026-11-30 ("can IT counsellor add the lead" → "proceed"), not the PDF. Classification: `MEETING_TRANSCRIPT_REQUEST`-equivalent. Owner answers IW1–IW3 (§6, Q-32) were given through the clarifying-question prompt. They become a decision only when this item is built and its DEC-SCOPE entry is written.
+- **Business requirement:** a student walks into the IT office and talks to the IT counselor directly. The counselor captures them as a lead without waiting for a telecaller. This is the IT version of Overseas `csc-004` (`DEC-SCOPE-229`).
+- **Existing behavior** (checked on `main@914d5506`):
+  - An IT counselor (`counselor` + `division='it'`) works handed-over leads only. The walk-in route rejects them: `api/counselor_walk_in_leads.py:21` (`role != "counselor" or division != "overseas"` → 403, comment "W1: an IT counselor works handed-over leads only (tel-017)"). This follows owner answer W1 in `docs/delivery/COUNSELOR_WALKIN_BACKLOG.md:24`.
+  - `POST /telecaller/leads` is limited to telecaller, telecaller manager and super_admin (`services/lead_pipeline.py:92-103`).
+  - The intake itself already works for any division. `services/lead_intake.create_lead` (`:124-127`) treats any `counselor` as a walk-in: it uses the counselor's own division, sets `owner_id` to the counselor and runs tel-007 `on_intake`.
+  - The web page and button exist for Overseas only: `app/overseas/counselor/leads/new/page.tsx` and `components/CounselorLeadsPanel.tsx:113` (`division === "overseas"`).
+  - Tests pin the current refusal: `tests/test_csc_004_walk_in_leads.py:144` (IT counselor → 403) and `tests/test_ccrm_041_matrix.py`.
+- **Expected behavior:**
+  - The IT counselor creates a lead in the IT team. The source defaults to `walk_in`, and the product must be an active IT product (another team's product → 422, as today).
+  - **IW1:** the same model as Overseas W4/W5. `owner_id` is the IT counselor, tel-007 distribution (with itc-006 rules) also assigns an IT telecaller, and that telecaller is read-only (D1/T19, `services/telecaller_leads.py:28`). The Telecaller Manager can still act on it and reassign the telecaller.
+  - The lead opens in the IT counselor's **My leads**, and every existing IT lead action works on it: next action, follow-ups, calls, WhatsApp, email, counseling (itc-010), stage changes and conversion (itc-011).
+  - The existing duplicate block applies: 409 with the match panel, plus "Add enquiry to this lead" (tel-005 I5).
+  - **IW2:** lead only. There is no direct walk-in student login for IT (no csc-002 equivalent). Conversion stays the itc-011 flow and Enrol Existing.
+  - Overseas behavior does not change.
+- **Roles affected:** IT `counselor`; IT `telecaller` (read-only on these leads); `telecaller_manager`; `it_admin` (sees them in admin leads).
+- **FE:** a "New walk-in lead" button on the IT counselor leads list (widen the `CounselorLeadsPanel.tsx:113` condition). A new `app/it/counselor/leads/new/page.tsx` that reuses `NewLeadForm` with `team="it"` and `initial={{ source: "walk_in" }}`, with IT wording ("a telecaller from the IT team is also assigned and can see it").
+- **BE:** widen `_require_overseas_counselor` to any `counselor` in `it` or `overseas` (rename it, e.g. `_require_walk_in_counselor`). `create_lead` needs no change. The error text becomes role-neutral.
+- **DB:** none (`walk_in` is already in `TEL_SOURCES`).
+- **API:** reuse `POST /counselor/walk-in-leads`, `GET …/duplicate-check` and `POST …/{lead_id}/enquiries` (API §12EO). Amend that section; there is no new path.
+- **Integration:** none. The CRM sync (`sync_enquiry_to_crm_task`) runs after commit, as today.
+- **AuthN:** none.
+- **AuthZ:** a counselor creates leads in their own division only. The IT counselor needs read access to the IT product list (verify that the product picker endpoint allows it). A school `career_counselor` and every other role stay 403.
+- **Security:** keep the lead's contact details out of logs and audit metadata (the existing convention). Out-of-scope leads in the duplicate panel stay masked (tel-005 R2).
+- **Performance:** the same as manual intake.
+- **Reuse:** `lead_intake`, `lead_distribution.on_intake`, `lead_handover.counselor_scope`, `NewLeadForm`, the duplicate panel.
+- **Dependencies:** none (csc-004 is merged). Recheck `origin/main` for parallel edits to `counselor_walk_in_leads.py` and `CounselorLeadsPanel.tsx` first.
+- **AC:**
+  - An IT counselor creates a walk-in lead. It appears in their My leads, its source is Walk-in, and its owner is the counselor.
+  - An IT telecaller is assigned by distribution and sees the lead read-only. The Telecaller Manager can reassign the telecaller.
+  - The lead is excluded from the telecaller "not contacted" alerts (`services/telecaller_alerts.py:209`), as it is for Overseas.
+  - Overseas walk-in behavior and tests are unchanged.
+- **+:** create → distributed → the counselor records counseling → converts with itc-011.
+- **−:** duplicate phone or email → 409 with the panel; an Overseas product → 422; an inactive product → 422; a school career counselor → 403; a telecaller using this route → 403.
+- **E:**
+  - No active IT telecaller → the lead waits in the manager's unassigned queue and is still in the counselor's My leads.
+  - The person is already another lead → 409; the counselor uses "Add enquiry" or asks for a handover.
+  - The counselor returns the lead to the telecaller (lead-013) → it leaves My leads, as for a handed-over lead.
+  - The IT counselor is deactivated → the existing tel-025 lead-reassignment path applies.
+- **Regression risks** (the csc-004 risks, now for IT; all `NEEDS_CONFIRMATION`):
+  - **Telecaller conversion credit** (tel-021 DB2): the distributed IT telecaller would be credited with a conversion the counselor did.
+  - **Counselor handover metrics** (`services/management_counseling.py:48`) and itc-030/itc-032 counts treat leads as handed over, so walk-ins may be missing or miscounted.
+  - IT telecaller targets (tel-022) and dashboard counts would rise.
+  - The two tests above assert the IT 403. Change them deliberately, never just to make them pass.
+- **Complexity:** small (a guard plus one page). **Risk:** medium (pipeline metrics).
+- **Status:** built on `feature/itc-034` as `DEC-SCOPE-444` (`DEC-SCOPE-443` is taken by `feature/pub-027`), API §12MI (amends §12EO), RBAC §2.332, no migration. The overseas page now renders a shared `components/WalkInLeadPage.tsx`; user doc `docs/it-counselor-crm/user-manual/leads/lead-016-walk-in-lead.md`.
+
 ---
 
 ## 3. Enhancement dependency graph
@@ -1169,6 +1219,9 @@ graph TD
     I032[itc-032 management reports]
     I033[itc-033 consent/retention/scan]
   end
+  subgraph PX[Owner requests]
+    I034[itc-034 IT walk-in lead]
+  end
   I001 --> I007 & I013 & I021 & I027
   I002 --> I009 & I016 & I023 & I025 & I027
   I003 --> I011 & I012 & I016 & I023 & I025 & I026 & I028 & I029 & I030
@@ -1206,6 +1259,7 @@ Solid arrows are hard dependencies; dotted arrows are optional or shared logic.
 - **Lane D:** itc-010 (new table, counselor UI only).
 - **Lane E:** itc-012 after itc-003.
 - itc-025 after itc-002, itc-003 and itc-020; it is small and isolated.
+- **Lane F:** itc-034 (IT walk-in lead) has no dependency. It touches only `api/counselor_walk_in_leads.py`, `CounselorLeadsPanel.tsx` and a new page.
 
 ### 3.3 Touch common files and modules (merge-conflict and regression hotspots)
 | Shared file or module | Items |
@@ -1224,7 +1278,7 @@ Solid arrows are hard dependencies; dotted arrows are optional or shared logic.
 
 ### 3.4 Require a migration
 **Yes:** itc-002, 003, 004 (if a new stage value is stored), 005, 006, 007 (maybe), 009, 010, 011, 012, 013, 014 (if maker-checker), 015, 016, 017 (grant data), 019, 020, 021, 022, 023, 026, 027, 028, 031, 033.
-**No:** itc-001, 008, 018, 024, 025, 029, 030, 032.
+**No:** itc-001, 008, 018, 024, 025, 029, 030, 032, 034.
 
 That makes about 24 migrations. They must be linear (`0220` onward), so assign each number at merge time (memory `recheck-main-before-building`).
 
@@ -1248,6 +1302,7 @@ That makes about 24 migrations. They must be linear (`0220` onward), so assign e
 | W4 | itc-019, itc-020, itc-021, itc-028, itc-022, itc-023, itc-024, itc-025 | **PDF Phase 3 exit:** trainer and student views match source |
 | W5 | itc-026, itc-027 | **PDF Phase 4 exit:** HR updates sync to counselor and student by permission |
 | W6 | itc-029, itc-030, itc-031, itc-005, itc-032, itc-033 | **PDF Phase 5 exit:** UAT (§5 below) |
+| Any | itc-034 | Owner request 2026-11-30; independent, can be built at any time |
 
 ---
 
@@ -1302,6 +1357,7 @@ That makes about 24 migrations. They must be linear (`0220` onward), so assign e
 | Q-29 | IT counselor "Tasks" nav: build IT tasks or hide the link? (Verify the defect first.) | 030 |
 | Q-30 | Lifecycle display precedence for concurrent states; the student-visible subset | 031 |
 | Q-31 | Retention periods (DPDP) and the backup verification owner | 033 |
+| Q-32 | IT counselor walk-in leads. **ANSWERED 2026-11-30 (owner):** IW1 the same model as Overseas csc-004 W4/W5 (the counselor owns the lead, an IT telecaller is distributed read-only); IW2 lead only, no direct walk-in student login; IW3 tracked here as itc-034. Still open: the conversion-credit and metrics risks listed in the item. | 034 |
 
 ---
 

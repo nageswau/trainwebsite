@@ -20,6 +20,7 @@ You turn IT course enquiries into enrolled students, then look after them: fees,
 | Step | Page |
 |---|---|
 | The telecaller hands you a lead | [Handover](../admin-manual/handoffs/ho-001-telecaller-handover.md) |
+| A student walks into the office | [Record a walk-in lead](../user-manual/leads/lead-016-walk-in-lead.md) |
 | Set a next action, log calls, WhatsApp, email, meetings | [Next action](../user-manual/leads/lead-004-next-action.md) · [Calls](../user-manual/leads/lead-008-calls.md) · [WhatsApp](../user-manual/leads/lead-009-whatsapp.md) · [Email](../user-manual/leads/lead-010-email.md) · [Meetings](../user-manual/leads/lead-011-meetings.md) |
 | Add follow-ups; record counselling | [Follow-ups](../user-manual/leads/lead-007-follow-ups.md) · [Counseling](../user-manual/leads/lead-012-counseling.md) |
 | Qualify the lead and move its stage | [Qualification](../user-manual/leads/lead-006-qualification.md) · [Change stage](../user-manual/leads/lead-005-change-stage.md) |

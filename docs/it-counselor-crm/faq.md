@@ -16,6 +16,9 @@ The phone menu has no **Sign out**. Open **My profile** and use **Logout** in th
 **How do leads reach me?**
 A telecaller hands them over, or the Telecaller Manager moves one to you. See [Handover](admin-manual/handoffs/ho-001-telecaller-handover.md).
 
+**Can I add a lead myself?**
+Yes, for a student who walks into the office: **Leads** → **New walk-in lead**. The lead is yours, and an IT telecaller is also assigned and can see it. See [Record a walk-in lead](user-manual/leads/lead-016-walk-in-lead.md).
+
 **Can I book a counselling appointment?**
 No. Only the lead's telecaller books, and only before handing the lead over. You confirm it and then mark it completed or a no-show. See [Lead appointments](user-manual/appointments/appt-001-lead-appointments.md).
 

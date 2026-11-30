@@ -2,13 +2,13 @@
 > Doc ID: DOC-ITC-LEAD-001 · Verified on 2026-11-18 against `main` @ `6b61546c` · Roles: IT Counselor
 
 ## Purpose
-See every lead the telecallers have handed to you and open one to work on it.
+See every lead the telecallers have handed to you, and every walk-in lead you recorded, and open one to work on it.
 
 ## Who Can Use This Feature
-- **IT Counselor**. You see only leads handed to you.
+- **IT Counselor**. You see only leads handed to you and walk-ins you recorded.
 
 ## Prerequisites
-- A telecaller has handed at least one lead to you. See [Telecaller hands a lead to an IT counselor](../../admin-manual/handoffs/ho-001-telecaller-handover.md).
+- A telecaller has handed at least one lead to you (see [Telecaller hands a lead to an IT counselor](../../admin-manual/handoffs/ho-001-telecaller-handover.md)), or you recorded one yourself (see [Record a walk-in lead](lead-016-walk-in-lead.md)).
 
 ## How to Access
 Sidebar **Leads** (page title **My leads**).
@@ -44,4 +44,5 @@ Only your leads that match the filters are listed, with the count under the tabl
 
 ## Related Features
 - [Lead page layout](lead-002-lead-page.md)
+- [Record a walk-in lead](lead-016-walk-in-lead.md)
 - [Counselor dashboard](../dashboard/dash-001-dashboard.md)
